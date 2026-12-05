@@ -46,6 +46,12 @@ def create_tables():
             "ALTER TABLE users ADD COLUMN is_admin INTEGER DEFAULT 0"
         )
 
+    # Assign admin permission to the configured admin account
+    cursor.execute(
+        "UPDATE users SET is_admin = 1 WHERE LOWER(email) = ?",
+        ("vikassagarkanuku55@gmail.com",)
+    )
+
     conn.commit()
     conn.close()
 
