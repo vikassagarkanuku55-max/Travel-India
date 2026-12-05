@@ -995,6 +995,7 @@ elif page == "Login":
                         ).fetchone()
                         conn.close()
 
+                        st.write("DEBUG - Live Admin value:", admin_row)
                         is_admin = bool(admin_row and admin_row[0] == 1)
 
                         st.session_state.logged_in = True
