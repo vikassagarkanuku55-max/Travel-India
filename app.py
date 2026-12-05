@@ -453,6 +453,16 @@ def set_page(page):
     st.session_state.navigation = page
     st.session_state.selected_destination = None
 
+def handle_destination_booking():
+    if st.session_state.logged_in:
+        target_page = "Book a Trip"
+    else:
+        st.session_state.notice = "Please log in or create an account before booking."
+        target_page = "Login"
+
+    st.session_state.navigation = target_page
+    st.session_state.top_navigation = target_page
+
 def logout():
     st.session_state.logged_in = False
     st.session_state.user = None
@@ -593,14 +603,12 @@ def show_destination_details(item):
         unsafe_allow_html=True
     )
 
-    if st.button("Book This Destination →", key=f"detail_book_{item['name']}", use_container_width=True):
-        if st.session_state.logged_in:
-            st.session_state.navigation = "Book a Trip"
-            st.rerun()
-        else:
-            st.session_state.notice = "Please log in or create an account before booking."
-            st.session_state.navigation = "Login"
-            st.rerun()
+    st.button(
+        "Book This Destination →",
+        key=f"detail_book_{item['name']}",
+        use_container_width=True,
+        on_click=handle_destination_booking
+    )
 
 def section_heading(kicker, heading, subtitle=None):
     st.markdown(f"<div class='section-label'>{kicker}</div>", unsafe_allow_html=True)
