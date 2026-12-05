@@ -32,9 +32,19 @@ def create_tables():
             email TEXT UNIQUE NOT NULL,
             phone TEXT NOT NULL,
             password TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            is_admin INTEGER DEFAULT 0
         )
     """)
+
+    # Add is_admin to existing databases if missing
+    cursor.execute("PRAGMA table_info(users)")
+    columns = [row[1] for row in cursor.fetchall()]
+
+    if "is_admin" not in columns:
+        cursor.execute(
+            "ALTER TABLE users ADD COLUMN is_admin INTEGER DEFAULT 0"
+        )
 
     conn.commit()
     conn.close()
