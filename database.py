@@ -47,10 +47,16 @@ def create_tables():
         )
 
     # Assign admin permission to the configured admin account
-    cursor.execute(
-        "UPDATE users SET is_admin = 1 WHERE LOWER(email) = ?",
-        ("vikassagarkanuku55@gmail.com",)
-    )
+    admin_emails = [
+        "vikassagarkanuku55@gmail.com",
+        "vikassagarkanuku18@gmail.com"
+    ]
+
+    for email in admin_emails:
+        cursor.execute(
+            "UPDATE users SET is_admin = 1 WHERE LOWER(email) = ?",
+            (email,)
+        )
 
     conn.commit()
     conn.close()
