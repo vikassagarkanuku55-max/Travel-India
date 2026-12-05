@@ -1,0 +1,28 @@
+# Private database
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup folders and files
+Travel_India_Backup_*/
+app_backup.py
+
+# Python temporary files
+__pycache__/
+*.pyc
+
+# Jupyter temporary files and notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Secret credentials
+.env
+.env.*
+
+# Virtual environments
+venv/
+.venv/
+
+# Private customer data
+data/bookings.csv
+data/customers.csv
