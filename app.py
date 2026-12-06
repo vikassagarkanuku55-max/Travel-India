@@ -635,7 +635,14 @@ JOURNEYS BEYOND EXPECTATIONS
 """, unsafe_allow_html=True)
 
 if st.session_state.logged_in:
-    pages = ["Home", "Destinations", "Packages", "Book a Trip", "My Bookings"]
+    pages = [
+    "Home",
+    "Destinations",
+    "Packages",
+    "Book a Trip",
+    "My Bookings",
+    "My Profile"
+]
 
     if st.session_state.get("is_admin", False):
         pages.append("Admin Dashboard")
@@ -784,12 +791,15 @@ elif page == "Destinations":
 
     if category_filter != "All Categories":
         filtered = [d for d in filtered if d["category"] == category_filter]
-
     if search.strip():
+        search_text = search.strip().lower()
+
         filtered = [
             d for d in filtered
-            if search.lower() in d["name"].lower()
-            or search.lower() in d["state"].lower()
+            if search_text in d["name"].lower()
+            or search_text in d["state"].lower()
+            or search_text in d["category"].lower()
+            or search_text in d["region"].lower()
         ]
 
     st.caption(f"Showing {len(filtered)} destinations")
@@ -1256,8 +1266,90 @@ elif page == "My Bookings":
         except Exception as e:
             st.error(f"Could not load bookings: {e}")
 
-elif page == "Admin Dashboard":
+# --------------------------------------------------
+# MY PROFILE PAGE
+# --------------------------------------------------
 
+elif page == "My Profile":
+
+    section_heading(
+        "YOUR TRAVEL ACCOUNT",
+        "My Profile",
+        "Manage your personal information."
+    )
+
+    if not st.session_state.logged_in:
+        st.warning("Please log in to view your profile.")
+
+        if st.button("Login to continue"):
+            set_page("Login")
+            st.rerun()
+
+    else:
+        user_id, user_name, user_email = st.session_state.user
+
+        conn = database.get_connection()
+
+        profile = conn.execute(
+            """
+            SELECT full_name, email, phone
+            FROM users
+            WHERE user_id = ?
+            """,
+            (user_id,)
+        ).fetchone()
+
+        conn.close()
+
+        if profile:
+            with st.form("profile_form"):
+
+                st.text_input(
+                    "Email Address",
+                    value=profile[1],
+                    disabled=True
+                )
+
+                updated_name = st.text_input(
+                    "Full Name",
+                    value=profile[0]
+                )
+
+                updated_phone = st.text_input(
+                    "Phone Number",
+                    value=profile[2]
+                )
+
+                submitted = st.form_submit_button(
+                    "Save Profile Changes"
+                )
+
+                if submitted:
+                    if not updated_name.strip() or not updated_phone.strip():
+                        st.error("Please fill in all fields.")
+
+                    else:
+                        success = database.update_user_profile(
+                            user_id,
+                            updated_name.strip(),
+                            updated_phone.strip()
+                        )
+
+                        if success:
+                            st.session_state.user = (
+                                user_id,
+                                updated_name.strip(),
+                                user_email
+                            )
+
+                            st.success("Profile updated successfully!")
+                            st.rerun()
+
+                        else:
+                            st.error("Profile update failed.")
+        else:
+            st.error("User profile not found.")
+elif page == "Admin Dashboard":
     section_heading(
         "TRAVEL INDIA MANAGEMENT",
         "Admin Dashboard",
@@ -1559,3 +1651,18 @@ st.markdown("""
     <small>Explore the beauty of India, one journey at a time.</small>
 </div>
 """, unsafe_allow_html=True)
+def update_user_profile(user_id, full_name, phone):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE users
+        SET full_name = ?, phone = ?
+        WHERE user_id = ?
+    """, (full_name, phone, user_id))
+
+    conn.commit()
+    updated = cursor.rowcount > 0
+    conn.close()
+
+    return updated

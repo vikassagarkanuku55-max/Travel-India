@@ -131,5 +131,24 @@ def login_user(email, password):
 
     return False, "Invalid email or password."
 
+
+def update_user_profile(user_id, full_name, phone):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("""
+            UPDATE users
+            SET full_name = ?, phone = ?
+            WHERE user_id = ?
+        """, (full_name, phone, user_id))
+
+        conn.commit()
+        return cursor.rowcount > 0
+
+    finally:
+        conn.close()
+
+
 create_tables()
 print("Travel India database created successfully!")
