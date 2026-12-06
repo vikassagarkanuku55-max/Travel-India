@@ -1333,6 +1333,8 @@ elif page == "My Profile":
                             user_id,
                             updated_name.strip(),
                             updated_phone.strip()
+                            st.write("DEBUG database file:", database.__file__)
+st.write("DEBUG profile function exists:", hasattr(database, "update_user_profile"))
                         )
 
                         if success:
