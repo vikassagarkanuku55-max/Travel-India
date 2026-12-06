@@ -1576,6 +1576,14 @@ elif page == "Admin Dashboard":
                 hide_index=True
             )
 
+            st.download_button(
+                "Download Booking Report (CSV)",
+                data=filtered.to_csv(index=False).encode("utf-8"),
+                file_name="travel_india_booking_report.csv",
+                mime="text/csv",
+                use_container_width=True
+            )
+
             st.write("")
 
             section_heading(
