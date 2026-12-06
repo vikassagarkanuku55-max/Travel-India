@@ -1513,27 +1513,15 @@ elif page == "Admin Dashboard":
                 hide_index=True
             )
 
-            st.markdown("### Download Business Reports")
+        st.markdown("### Download Customer Report")
 
-            download1, download2 = st.columns(2)
-
-            with download1:
-                st.download_button(
-                    "Download Customer Report",
-                    data=customers.to_csv(index=False).encode("utf-8"),
-                    file_name="travel_india_customers.csv",
-                    mime="text/csv",
-                    use_container_width=True
-                )
-
-            with download2:
-                st.download_button(
-                    "Download Booking Report",
-                    data=bookings.to_csv(index=False).encode("utf-8"),
-                    file_name="travel_india_bookings.csv",
-                    mime="text/csv",
-                    use_container_width=True
-                )
+        st.download_button(
+            "Download Customer Report (CSV)",
+            data=customers.to_csv(index=False).encode("utf-8"),
+            file_name="travel_india_customers.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
 
         st.write("")
 
